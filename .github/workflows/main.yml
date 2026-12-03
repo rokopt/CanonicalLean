@@ -55,8 +55,6 @@ jobs:
           - os: ubuntu-24.04-arm
             filename: libcanonical_lean.so
             asset: libcanonical_lean_aarch64.so
-          - os: macos-latest
-            filename: libcanonical_lean.dylib
           - os: windows-latest
             filename: canonical_lean.dll
     steps:
