@@ -1,7 +1,8 @@
 import Lake
 open Lake DSL
 
-require "chasenorman" / "PremiseSelection"
+require PremiseSelection
+  from git "https://github.com/rokopt/PremiseSelection"
 
 /-- Mirrors the releases of Lean -/
 def buildArchive :=
