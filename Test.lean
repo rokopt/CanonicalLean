@@ -7,7 +7,7 @@ info: Try this:
 warning: declaration uses `sorry`
 -/
 #guard_msgs in
-example : Nat := by canonical
+example : Nat := by canonical (ai := false)
 
 open Lean Meta DiscrTree
 
