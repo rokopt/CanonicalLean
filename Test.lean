@@ -2,12 +2,12 @@ import Canonical
 
 /--
 info: Try this:
-  [apply] exact Nat.zero
+  [apply] exact ()
 ---
 warning: declaration uses `sorry`
 -/
 #guard_msgs in
-example : Nat := by canonical (ai := false)
+example : Unit := by canonical
 
 open Lean Meta DiscrTree
 
