@@ -80,6 +80,7 @@ def toHead : Expr → MetaM (Name × Expr)
   let name : Name := match l with
   | .natVal n => .num .anonymous n
   | .strVal s => .str .anonymous s!"\"{s}\""
+  | .byteArrayVal bs => .str .anonymous bs.quote
   return (name, l.type)
 | e => do IO.throwServerError s!"toHead called with on {← Meta.ppExpr e}"
 

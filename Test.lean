@@ -1,4 +1,5 @@
 import Canonical
+import Canonical.FromCanonical
 
 /--
 info: Try this:
@@ -10,6 +11,16 @@ warning: declaration uses `sorry`
 example : Unit := by canonical
 
 open Lean Meta DiscrTree
+
+-- Byte literals must survive the string representation used for spine heads.
+run_meta do
+  let allBytes := ByteArray.mk ((Array.range 256).map UInt8.ofNat)
+  for bytes in [b"", allBytes] do
+    let e := Lean.Expr.lit (.byteArrayVal bytes)
+    let (head, type) ← Canonical.toHead e
+    let (e', type') ← (Canonical.fromHead head.toString).run' {}
+    unless e' == e && type' == type && type == mkConst ``ByteArray do
+      throwError "Failed to round-trip byte array literal {e}"
 
 -- Synthetic simp entries isolate traversal and priority filtering from elaboration.
 private def originLeaf : Trie SimpTheorem := .node #[

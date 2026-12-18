@@ -49,15 +49,24 @@ def fromHead (s : String) : FromCanonicalM (Lean.Expr × Lean.Expr) := do
     return (mkNatLit n, .const ``Nat [])
   else if s.startsWith "\"" && s.endsWith "\"" then
     return (mkStrLit ((s.drop 1).dropEnd 1).toString, .const ``String [])
-  else if let some id := (← getMCtx).findUserName? s.toName then
+  let name := s.toName
+  if let some id := (← getMCtx).findUserName? name then
     return (← instantiateMVars (.mvar id), ← id.getType)
-  else if let some info := (← getEnv).find? s.toName then
+  else if let some info := (← getEnv).find? name then
     return (← mkConstWithFreshMVarLevels info.name, info.type)
   else if let some id := (← get).get? s then
     return (.fvar id, ← id.getType)
+  else if let some bs := byteArrayLit? name then
+    return (.lit (.byteArrayVal bs), .const ``ByteArray [])
   else
     let name := (s.dropWhile (!·.isAlphanum)).takeWhile (·.isAlphanum)
     return (← mkFreshExprMVar none (userName := name.toName), .sort .zero)
+where
+  -- Name.toString escapes the quoted literal as a single name component.
+  byteArrayLit? (name : Name) : Option ByteArray := do
+    let .str .anonymous lit := name | none
+    guard (lit.startsWith "b\"" && lit.endsWith "\"")
+    decodeByteStrLit lit
 
 mutual
   /-- Builds a λ-expression of type `type` following the parameters of `t`. -/
