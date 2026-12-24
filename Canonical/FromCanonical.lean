@@ -53,7 +53,8 @@ def fromHead (s : String) : FromCanonicalM (Lean.Expr × Lean.Expr) := do
   if let some id := (← getMCtx).findUserName? name then
     return (← instantiateMVars (.mvar id), ← id.getType)
   else if let some info := (← getEnv).find? name then
-    return (← mkConstWithFreshMVarLevels info.name, info.type)
+    let const ← mkConstWithFreshMVarLevels info.name
+    return (const, info.instantiateTypeLevelParams const.constLevels!)
   else if let some id := (← get).get? s then
     return (.fvar id, ← id.getType)
   else if let some bs := byteArrayLit? name then
